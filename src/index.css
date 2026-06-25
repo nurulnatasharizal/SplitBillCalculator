@@ -1,0 +1,188 @@
+@import 'tailwindcss';
+
+/* ── Design tokens (Tailwind v4 @theme → generates utilities like bg-paper, text-ink) ── */
+@theme {
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+
+  --color-paper: #fff6e9; /* page background */
+  --color-ink: #1a1410; /* foreground: text, borders, shadows */
+  --color-surface: #ffffff; /* cards / inputs */
+  --color-on-ink: #ffffff; /* text/icon sitting on an ink-filled element */
+
+  --color-lime: #c6f24e;
+  --color-coral: #ff5d73;
+  --color-sky: #57c4ff;
+  --color-grape: #b69cff;
+  --color-sun: #ffd23f;
+  --color-mint: #8ef0c4;
+}
+
+/* Light-theme atmosphere variables */
+:root {
+  --dot: rgba(26, 20, 16, 0.07);
+  --a1: rgba(255, 93, 115, 0.26);
+  --a2: rgba(87, 196, 255, 0.28);
+  --a3: rgba(198, 242, 78, 0.3);
+  --a4: rgba(182, 156, 255, 0.24);
+}
+
+/* ── Base ── */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+  /* Fine dotted grid for depth (colour flips with theme) */
+  background-image: radial-gradient(var(--dot) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Living gradient aurora — slow drifting colour blobs behind everything.
+   The radial gradients are already soft (transparent falloff), so we skip the
+   costly blur filter and animate only transform — cheap for the compositor. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 38% at 20% 25%, var(--a1), transparent 62%),
+    radial-gradient(38% 38% at 82% 18%, var(--a2), transparent 62%),
+    radial-gradient(44% 44% at 78% 82%, var(--a3), transparent 62%),
+    radial-gradient(40% 40% at 22% 86%, var(--a4), transparent 62%);
+  will-change: transform;
+  animation: aurora-drift 32s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-3%, 3%, 0) scale(1.06);
+  }
+}
+
+/* Subtle grain overlay for a printed-receipt texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+}
+
+/* ── Reusable aesthetic primitives ── */
+@layer components {
+  /* The signature neo-brutalist hard shadow + ink border */
+  .brutal {
+    border: 3px solid var(--color-ink);
+    box-shadow: 5px 5px 0 0 var(--color-ink);
+  }
+  .brutal-lg {
+    border: 4px solid var(--color-ink);
+    box-shadow: 8px 8px 0 0 var(--color-ink);
+  }
+  /* Press-down interaction for small icon buttons (no base shadow): gentle pop */
+  .brutal-press {
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease;
+  }
+  .brutal-press:hover {
+    transform: scale(1.08) rotate(-3deg);
+  }
+  .brutal-press:active {
+    transform: scale(0.92);
+  }
+
+  /* Bordered buttons/chips: lift toward you on hover, slam down on click. */
+  .brutal.brutal-press:hover {
+    transform: translate(-2px, -2px) rotate(0deg);
+    box-shadow: 8px 8px 0 0 var(--color-ink);
+  }
+  .brutal.brutal-press:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 0 var(--color-ink);
+  }
+
+  /* Put this on any bright accent-coloured tile so it always carries dark ink
+     (text, border, shadow) in BOTH themes — bright tiles never want light ink. */
+  .on-bright {
+    --color-ink: #14110f;
+    --color-on-ink: #ffffff;
+    --color-surface: #ffffff;
+    color: #14110f;
+  }
+}
+
+/* Printed thermal-receipt paper with a torn zigzag top + bottom edge.
+   It stays a light paper in both themes, so we pin its ink colours locally. */
+.receipt-paper {
+  --zig: 12px;
+  --color-ink: #1a1410;
+  --color-on-ink: #fffdf8;
+  background: #fffdf8;
+  color: var(--color-ink);
+  -webkit-mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top /
+      calc(2 * var(--zig)) var(--zig) repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom /
+      calc(2 * var(--zig)) var(--zig) repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 2 * var(--zig) + 1px) no-repeat;
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top /
+      calc(2 * var(--zig)) var(--zig) repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom /
+      calc(2 * var(--zig)) var(--zig) repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 2 * var(--zig) + 1px) no-repeat;
+  filter: drop-shadow(5px 6px 0 rgba(26, 20, 16, 0.9));
+}
+
+/* Faux barcode for the receipt footer */
+.barcode {
+  height: 44px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-ink) 0 2px,
+    transparent 2px 4px,
+    var(--color-ink) 4px 7px,
+    transparent 7px 9px,
+    var(--color-ink) 9px 10px,
+    transparent 10px 13px
+  );
+}
+
+/* Clear, high-visibility focus ring for keyboard users (accessibility) */
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* Respect users who prefer fewer animations */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
